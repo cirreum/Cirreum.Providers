@@ -7,6 +7,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Breaking
+
+- Targets `net11.0` only. `net10.0` applications stay on 1.x. See [MIGRATION-v2.md](MIGRATION-v2.md).
+- `ProviderType.Authorization` is removed. Providers that prove who the caller is use
+  `ProviderType.Authentication`. The other members keep their names and values.
+
+### Changed
+
+- The package has no dependencies. `Microsoft.Extensions.DependencyInjection.Abstractions` is part of
+  .NET 11.
+- `IsMarkerTypeRegistered` only reads the service collection. The tracker is added when a type is first
+  marked.
+
+### Fixed
+
+- The README shows the full configuration path, `Cirreum:{ProviderType}:Providers:{ProviderName}`.
+
 ## [1.3.5] - 2026-12-14
 
 ### Updated

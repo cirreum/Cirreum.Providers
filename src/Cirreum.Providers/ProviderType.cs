@@ -1,23 +1,19 @@
 ﻿namespace Cirreum.Providers;
 
 /// <summary>
-/// Represents the core service categories available within the Provider model of the 
-/// cirreum framework.
+/// Identifies a provider family of the framework.
 /// </summary>
 /// <remarks>
-/// Each value identifies a distinct service category that can be registered and configured
-/// through an IServiceProviderRegistrar implementations.
+/// The name of the value is the family's section in application settings:
+/// <c>Cirreum:{ProviderType}:Providers:{ProviderName}</c>. It also labels registrations, health
+/// checks and log messages.
 /// </remarks>
 public enum ProviderType {
 	/// <summary>
 	/// None or unknown
 	/// </summary>
 	None = 0,
-	/// <summary>
-	/// Represents service providers that enable authorization
-	/// (e.g., Azure Entra, OKta, etc) for applications built on the framework.
-	/// </summary>
-	Authorization = 1,
+	// 1 belonged to a removed member.
 	/// <summary>
 	/// Represents secrets configuration providers that enable remote configuration capabilities 
 	/// (e.g., Azure KeyVault, AWS Secrets Manager, HashiCorp Vault) for applications built on
@@ -61,8 +57,8 @@ public enum ProviderType {
 	/// <summary>
 	/// Represents service providers that prove caller identity — authentication schemes such
 	/// as ApiKey, SignedRequest, SessionTicket, JWT bearer (OIDC / Entra / external IdPs).
-	/// Distinguished from <see cref="Authorization"/>, which decides what an authenticated
-	/// caller may do. Recognized as a first-class pillar.
+	/// Deciding what an authenticated caller may do is authorization, which is part of the
+	/// framework itself and not a provider family.
 	/// </summary>
 	Authentication = 9
 }

@@ -4,7 +4,7 @@
 [![NuGet Downloads](https://img.shields.io/nuget/dt/Cirreum.Providers.svg?style=flat-square)](https://www.nuget.org/packages/Cirreum.Providers/)
 [![GitHub Release](https://img.shields.io/github/v/release/cirreum/Cirreum.Providers?style=flat-square)](https://github.com/cirreum/Cirreum.Providers/releases)
 
-A shared library that defines the core abstractions and utilities for implementing a consistent provider pattern across the Cirreum platform. This library enables pluggable, configuration-driven service providers for various infrastructure concerns including messaging, storage, persistence, authorization, and more.
+A shared library that defines the core abstractions and utilities for implementing a consistent provider pattern across the Cirreum platform. This library enables pluggable, configuration-driven service providers for various infrastructure concerns including messaging, storage, persistence, authentication, and more.
 
 ## Overview
 
@@ -19,16 +19,18 @@ Cirreum.Providers establishes a standardized approach for integrating third-part
 
 ### Provider Types
 
-The library defines several core service categories through the `ProviderType` enum:
+The library defines the provider families through the `ProviderType` enum. The name of the value is the family's section in appsettings.json:
 
 - **Invocation** -  Inbound invocation sources that deliver work into the framework's pipeline
 - **Identity** - Identity setup and configuring of user provisioning endpoints
-- **Authorization** - AuthZ and access management providers (Azure Entra, Okta, etc.)
+- **Authentication** - Schemes that prove who the caller is (ApiKey, SignedRequest, OIDC, Azure Entra, etc.)
 - **Secrets** - Remote configuration and secrets management (Azure KeyVault, AWS Secrets Manager, HashiCorp Vault)
 - **Messaging** - Distributed messaging systems (Azure Service Bus, AWS SQS, RabbitMQ)
 - **Storage** - Cloud storage services (Azure Blob Storage, AWS S3)
 - **Persistence** - Data persistence solutions (Azure Cosmos DB, AWS DocumentDB)
 - **Communications** - Message delivery channels (SendGrid, Twilio)
+
+Authorization, which decides what an authenticated caller may do, is part of the framework itself and not a provider family.
 
 ### Provider Architecture
 
@@ -89,18 +91,26 @@ Provider configuration follows a consistent structure in appsettings.json:
 
 ```json
 {
-  "ProviderName": {
-    "Instances": {
-      "InstanceName1": {
-        // Instance-specific settings
-      },
-      "InstanceName2": {
-        // Instance-specific settings
+  "Cirreum": {
+    "ProviderType": {
+      "Providers": {
+        "ProviderName": {
+          "Instances": {
+            "InstanceName1": {
+              // Instance-specific settings
+            },
+            "InstanceName2": {
+              // Instance-specific settings
+            }
+          }
+        }
       }
     }
   }
 }
 ```
+
+The section path is `Cirreum:{ProviderType}:Providers:{ProviderName}`, for example `Cirreum:Storage:Providers:Azure`. The examples below show the provider's own section.
 
 ### Naming Conventions
 
@@ -212,15 +222,21 @@ public class MyProviderRegistrar : IProviderRegistrar<MyProviderSettings, MyProv
 
 ```json
 {
-  "MyProvider": {
-    "Instances": {
-      "Primary": {
-        "ConnectionString": "...",
-        "Timeout": 30
-      },
-      "Secondary": {
-        "ConnectionString": "...",
-        "Timeout": 60
+  "Cirreum": {
+    "Storage": {
+      "Providers": {
+        "MyProvider": {
+          "Instances": {
+            "Primary": {
+              "ConnectionString": "...",
+              "Timeout": 30
+            },
+            "Secondary": {
+              "ConnectionString": "...",
+              "Timeout": 60
+            }
+          }
+        }
       }
     }
   }
@@ -246,15 +262,15 @@ The `ProviderType` enumeration makes it easy to discover which provider categori
 
 ## Dependencies
 
-- **Microsoft.Extensions.DependencyInjection.Abstractions**
+None. The dependency injection abstractions are part of .NET 11.
 
 ## Integration
 
 This library is part of the Cirreum foundation framework and is referenced by specific provider implementations such as:
 
 - `Cirreum.Storage.Azure`
-- `Cirreum.Messaging.ServiceBus`
-- `Cirreum.Secrets.KeyVault`
+- `Cirreum.Messaging.Azure`
+- `Cirreum.Secrets.Azure`
 - And other provider-specific libraries
 
 ## Contributing

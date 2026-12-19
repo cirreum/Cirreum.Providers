@@ -33,3 +33,25 @@ upgrade, a coordinated multi-repo rollout).
   filed only at the top surfaces after every rung it depends on has already shipped.
 
 ## Queued
+
+### Decide whether the runtime type should stay process-wide
+
+**SemVer:** Major
+**Trigger:** The .NET 11 branch of `Cirreum.AuthenticationProvider`, before 2.0.0 GA of this package.
+**Noted:** 2026-12-19
+
+`ProviderContext` holds the runtime type for the whole process and can be set once. That is its
+design, and an application runs one host per process. The cost is in tests: a test process can start
+one host that uses authentication. The only reader is `AudienceAuthenticationProviderRegistrar`, which
+could take the runtime type from its builder. Setting it once also keeps a second host from sharing
+roles and Cosmos settings with the first, so settle those items in `Cirreum.Domain` and
+`Cirreum.Persistence.Azure` first.
+
+### Say "authentication provider" in the authentication packages
+
+**SemVer:** Patch
+**Trigger:** The .NET 11 branches of `Cirreum.Authentication.Entra`, `.External` and `.Oidc`, and
+`Cirreum.IdentityProvider`.
+**Noted:** 2026-12-19
+
+Their XML documentation still calls these providers authorization providers.

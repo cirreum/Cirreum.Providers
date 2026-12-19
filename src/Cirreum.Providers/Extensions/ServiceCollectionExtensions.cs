@@ -1,7 +1,5 @@
 ﻿namespace Microsoft.Extensions.DependencyInjection;
 
-using Microsoft.Extensions.DependencyInjection.Extensions;
-
 /// <summary>
 /// Extension methods for IServiceCollection to support type-based registration tracking.
 /// </summary>
@@ -30,12 +28,7 @@ public static class ServiceRegistrationExtensions {
 	/// <param name="services">The service collection.</param>
 	/// <returns>True if already registered, false otherwise.</returns>
 	public static bool IsMarkerTypeRegistered<T>(this IServiceCollection services) {
-
-		// Get or create the registration tracker
-		var tracker = GetOrCreateTypeTracker(services);
-
-		// Check if this specific type is registered
-		return tracker.IsTypeRegistered(typeof(T));
+		return FindTypeTracker(services)?.IsTypeRegistered(typeof(T)) ?? false;
 	}
 
 	/// <summary>
@@ -55,8 +48,19 @@ public static class ServiceRegistrationExtensions {
 		return services;
 	}
 
-	// Helper method to get or create the registration tracker
 	private static MarkerTypeRegistrationTracker GetOrCreateTypeTracker(IServiceCollection services) {
+
+		if (FindTypeTracker(services) is { } existing) {
+			return existing;
+		}
+
+		var tracker = new MarkerTypeRegistrationTracker();
+		services.AddSingleton(tracker);
+		return tracker;
+
+	}
+
+	private static MarkerTypeRegistrationTracker? FindTypeTracker(IServiceCollection services) {
 
 		// Look for an existing tracker
 		var descriptor = services.FirstOrDefault(d =>
@@ -75,10 +79,7 @@ public static class ServiceRegistrationExtensions {
 
 		}
 
-		// Create a new tracker and register it
-		var tracker = new MarkerTypeRegistrationTracker();
-		services.Replace(new ServiceDescriptor(typeof(MarkerTypeRegistrationTracker), tracker));
-		return tracker;
+		return null;
 
 	}
 
